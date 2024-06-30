@@ -1,31 +1,21 @@
-import { Button, Container, FormControl, Paper, Stack, TextField } from '@mui/material';
+import { Button, Container, Stack } from '@mui/material';
 import { PageHeader } from '../../../components/page-header/PageHeader';
 import { useCallback, useRef } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { JobsCreateFieldsNames, JobsCreateForm, jobsCreateFormSchema } from './utils/jobsCreateForm';
-import { BlogPostFieldsNames } from '../../blog/create-post-blog-page/utils/blogPostForms';
-import { FieldErrorText } from '../../../components/field-error-text/FieldErrorText';
-import { SlateEditor } from '../../../components/slate-editor/SlateEditor.tsx';
+import { JobsForm } from '../../../widgets/jobs/jobs-form/JobsForm.tsx';
+import { routes } from '../../../contants/routes.ts';
+import { useNavigate } from 'react-router-dom';
+import { JobsFormSchema } from '../../../widgets/jobs/jobs-form/formSchema.ts';
 
 export default function JobsCreate() {
-  const formRef = useRef<HTMLFormElement>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const navigate = useNavigate();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    control,
-  } = useForm<JobsCreateForm>({
-    resolver: yupResolver(jobsCreateFormSchema),
-  });
-
-  const handleCreatePost = useCallback((data: JobsCreateForm) => {
+  const handleCreatePost = useCallback((data: JobsFormSchema) => {
     console.log(data);
   }, []);
 
   const handlePublish = () => {
-    formRef.current && formRef.current.requestSubmit();
+    formRef.current && formRef.current?.requestSubmit();
     console.log('Publish');
   };
 
@@ -36,7 +26,9 @@ export default function JobsCreate() {
         breadcrumbs={['Jobs', 'Create']}
         renderRight={
           <Stack direction={'row'} justifyContent={'flex-end'} spacing={2}>
-            <Button variant={'outlined'}>Cancel</Button>
+            <Button variant={'outlined'} color={'secondary'} onClick={() => navigate(routes.jobsList)}>
+              Cancel
+            </Button>
             <Button variant={'contained'} onClick={handlePublish}>
               Publish
             </Button>
@@ -44,46 +36,7 @@ export default function JobsCreate() {
         }
       />
 
-      <form ref={formRef} onSubmit={handleSubmit(handleCreatePost)}>
-        <Paper sx={{ padding: 4 }}>
-          <Stack spacing={2}>
-            <FormControl fullWidth>
-              <TextField label={'Title'} {...register(JobsCreateFieldsNames.title)} />
-              {errors.title && <FieldErrorText>{errors.title.message}</FieldErrorText>}
-            </FormControl>
-            <FormControl fullWidth>
-              <TextField label={'Company'} {...register(JobsCreateFieldsNames.company)} />
-              {errors.company && <FieldErrorText>{errors.company.message}</FieldErrorText>}
-            </FormControl>
-            <FormControl fullWidth>
-              <TextField label={'Location'} {...register(JobsCreateFieldsNames.location)} />
-              {errors.location && <FieldErrorText>{errors.location.message}</FieldErrorText>}
-            </FormControl>
-            <Controller
-              render={({ fieldState, field }) => (
-                <>
-                  <SlateEditor onChange={field.onChange} placeholder={'Description'} />
-                  {fieldState.error && <FieldErrorText>{fieldState.error.message}</FieldErrorText>}
-                </>
-              )}
-              name={BlogPostFieldsNames.description}
-              control={control}
-            />
-            <FormControl fullWidth>
-              <TextField label={'Requirements'} {...register(JobsCreateFieldsNames.requirements)} />
-              {errors.requirements && <FieldErrorText>{errors.requirements.message}</FieldErrorText>}
-            </FormControl>
-            <FormControl fullWidth>
-              <TextField label={'Tags'} {...register(JobsCreateFieldsNames.tags)} />
-              {errors.tags && <FieldErrorText>{errors.tags.message}</FieldErrorText>}
-            </FormControl>
-            <FormControl fullWidth>
-              <TextField label={'Salary'} {...register(JobsCreateFieldsNames.salary)} />
-              {errors.salary && <FieldErrorText>{errors.salary.message}</FieldErrorText>}
-            </FormControl>
-          </Stack>
-        </Paper>
-      </form>
+      <JobsForm formRef={formRef} onSubmit={handleCreatePost} />
     </Container>
   );
 }
